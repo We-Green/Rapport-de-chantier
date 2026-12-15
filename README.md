@@ -17,7 +17,7 @@ Les deux vivent dans le **même fichier HTML**, servis par la **même page GitHu
 - **Briefing de Chantier** (aussi appelé "Feuille de Chantier") — rempli par le PM *avant* le chantier, pour préparer l'intervention.
 - **Rapport de Chantier** (ce fichier) — rempli par l'équipe technique *pendant/après* le chantier, pour documenter le travail réalisé (photos, checklists, avancement).
 
-**Déploiement** : GitHub Pages, `https://b-hers.github.io/Rapport-de-chantier-SAV-Maintenance/`
+**Déploiement** : GitHub Pages, `https://we-green.github.io/Rapport-de-chantier/`
 **Stack** : React 18 + Babel standalone (compilation dans le navigateur, **aucun build step**), déployé comme fichier `.html` unique. Pas de npm, pas de bundler.
 
 ---

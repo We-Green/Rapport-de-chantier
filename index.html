@@ -9075,7 +9075,7 @@ function WhatsAppNotify({ data, tab }) {
     });
   }, [ref]);
 
-  var reportUrl = "https://b-hers.github.io/Rapport-de-chantier-SAV-Maintenance/?ref=" + encodeURIComponent(ref);
+  var reportUrl = "https://we-green.github.io/Rapport-de-chantier/?ref=" + encodeURIComponent(ref);
 
   // ── Statut DC / AC · basé sur une activité réelle (checklist OU photos), sans % ──
   var dcComp = calcDCCompletion(data);
@@ -11184,7 +11184,7 @@ function WCWhatsAppNotify({ data, refChantier, journeeDuJour }) {
   var pm      = data.meta.pm || "";
   var pmTel   = (PM_DATA[pm] && PM_DATA[pm].tel) ? PM_DATA[pm].tel.replace(/[\s.\-()]/g, "").replace(/^\+/, "") : null;
 
-  var reportUrl = "https://b-hers.github.io/Rapport-de-chantier-SAV-Maintenance/?ref=" + encodeURIComponent(refChantier) + "&app=wcover";
+  var reportUrl = "https://we-green.github.io/Rapport-de-chantier/?ref=" + encodeURIComponent(refChantier) + "&app=wcover";
 
   var typeStr = [
     data.typeChantier && data.typeChantier.facade ? "Façade" : null,
