@@ -830,13 +830,13 @@ const PM_PHONES = {
 const WA_GROUP = "https://chat.whatsapp.com/FTR311YfUk2L4HgNOE0wIX";
 
 // ── Supabase ──────────────────────────────────────────
-const SUPA_URL = "https://qdepdtwrokazceyecege.supabase.co";
-const SUPA_KEY = "sb_publishable_U6PddofdvgpD5IgU4ZsPdg_wqB-5Scw";
+const SUPA_URL = "https://brodjywccrirlzplovxg.supabase.co"; // base unique WGE (migration 17/12)
+const SUPA_KEY = "sb_publishable_T4Syy3Nq5mLK0yqOUNgtEg_od2WUXEY";
 const SUPA_STORAGE_BUCKET = "rapport-photos";
 const GOOGLE_CLIENT_ID = "765677431332-2leuvo90bvhnmid77hml6cj230av8eao.apps.googleusercontent.com";
 
 // ── Note vocale (transcription + résumé IA, via Edge Functions) ────────────
-const SUPA_FN_BASE = SUPA_URL + "/functions/v1";
+const SUPA_FN_BASE = "https://qdepdtwrokazceyecege.supabase.co/functions/v1" /* transcription/resume : restent sur l'ancien projet jusqu'au transfert de la cle OpenAI */;
 const VOICE_TRANSCRIBE_ENDPOINT = SUPA_FN_BASE + "/transcribe-audio";
 const VOICE_SUMMARY_ENDPOINT = SUPA_FN_BASE + "/summarize-note";
 const VOICE_APP_SHARED_SECRET = "xh6y8dlA9-6x1ziYD9kmIP7kmFut6r4F";
@@ -963,7 +963,7 @@ async function uploadAllBase64ToStorage(ref, data) {
 async function supaLoadList(ref) {
   try {
     var res = await fetch(
-      SUPA_URL + "/rest/v1/feuilles_controle?ref=eq." + encodeURIComponent(ref) +
+      SUPA_URL + "/rest/v1/rapports?ref=eq." + encodeURIComponent(ref) +
       "&label=neq." + encodeURIComponent(ORDER_LABEL) +
       "&select=id,ref,label,created_at,updated_at&order=updated_at.desc",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } }
@@ -976,7 +976,7 @@ async function supaLoadList(ref) {
 async function supaLoadById(id) {
   try {
     var res = await fetch(
-      SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + id + "&select=id,ref,label,data,updated_at",
+      SUPA_URL + "/rest/v1/rapports?id=eq." + id + "&select=id,ref,label,data,updated_at",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } }
     );
     var rows = await res.json();
@@ -988,7 +988,7 @@ async function supaCreate(ref, label, payload) {
   try {
     var body = JSON.stringify({ ref: ref, label: label || "", data: payload,
       updated_at: new Date().toISOString() });
-    var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle", {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapports", {
       method: "POST",
       headers: {
         "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
@@ -1008,7 +1008,7 @@ async function supaCreate(ref, label, payload) {
 
 async function supaUpdate(id, payload, expectedUpdatedAt) {
   try {
-    var url = SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + id;
+    var url = SUPA_URL + "/rest/v1/rapports?id=eq." + id;
     if (expectedUpdatedAt) url += "&updated_at=eq." + encodeURIComponent(expectedUpdatedAt);
 
     var body = JSON.stringify({ data: payload, updated_at: new Date().toISOString() });
@@ -1046,7 +1046,7 @@ async function supaUpdate(id, payload, expectedUpdatedAt) {
 
 async function supaDeleteSheet(id) {
   try {
-    await fetch(SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + id, {
+    await fetch(SUPA_URL + "/rest/v1/rapports?id=eq." + id, {
       method: "DELETE",
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
@@ -1062,7 +1062,7 @@ var ORDER_LABEL = "__sheet_order__";
 async function supaLoadOrder(ref) {
   try {
     var res = await fetch(
-      SUPA_URL + "/rest/v1/feuilles_controle?ref=eq." + encodeURIComponent(ref) +
+      SUPA_URL + "/rest/v1/rapports?ref=eq." + encodeURIComponent(ref) +
       "&label=eq." + encodeURIComponent(ORDER_LABEL) + "&select=id,data",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } }
     );
@@ -1080,7 +1080,7 @@ async function supaUpsertOrder(ref, order) {
                     updated_at: new Date().toISOString() };
     if (existing && existing.id) {
       // PATCH
-      await fetch(SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + existing.id, {
+      await fetch(SUPA_URL + "/rest/v1/rapports?id=eq." + existing.id, {
         method: "PATCH",
         headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
                    "Content-Type": "application/json" },
@@ -1088,7 +1088,7 @@ async function supaUpsertOrder(ref, order) {
       });
     } else {
       // POST
-      await fetch(SUPA_URL + "/rest/v1/feuilles_controle", {
+      await fetch(SUPA_URL + "/rest/v1/rapports", {
         method: "POST",
         headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
                    "Content-Type": "application/json",
@@ -1101,7 +1101,7 @@ async function supaUpsertOrder(ref, order) {
 
 async function supaUpdateSheetLabel(id, label) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + id, {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapports?id=eq." + id, {
       method: "PATCH",
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
         "Content-Type": "application/json" },
@@ -1120,19 +1120,19 @@ async function supaCtrlSaveVersion(ref, sheetId, data, user, label) {
   if (!ref || !sheetId || !user) return;
   var vRef = ctrlVersionRef(ref, sheetId);
   try {
-    var listRes = await fetch(SUPA_URL + "/rest/v1/versions?ref=eq." + encodeURIComponent(vRef) +
+    var listRes = await fetch(SUPA_URL + "/rest/v1/rapport_versions?ref=eq." + encodeURIComponent(vRef) +
       "&select=id,created_at&order=created_at.asc",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
     var list = await listRes.json();
     if (Array.isArray(list) && list.length >= 15) {
       var toDelete = list.slice(0, list.length - 14);
       for (var vi = 0; vi < toDelete.length; vi++) {
-        await fetch(SUPA_URL + "/rest/v1/versions?id=eq." + toDelete[vi].id, {
+        await fetch(SUPA_URL + "/rest/v1/rapport_versions?id=eq." + toDelete[vi].id, {
           method: "DELETE", headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
         });
       }
     }
-    await fetch(SUPA_URL + "/rest/v1/versions", {
+    await fetch(SUPA_URL + "/rest/v1/rapport_versions", {
       method: "POST",
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ ref: vRef, data: data, user_email: user.email, user_name: user.name,
@@ -1144,7 +1144,7 @@ async function supaCtrlSaveVersion(ref, sheetId, data, user, label) {
 async function supaCtrlLoadVersions(ref, sheetId) {
   try {
     var vRef = ctrlVersionRef(ref, sheetId);
-    var res = await fetch(SUPA_URL + "/rest/v1/versions?ref=eq." + encodeURIComponent(vRef) +
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_versions?ref=eq." + encodeURIComponent(vRef) +
       "&select=id,user_email,user_name,label,created_at,data&order=created_at.desc&limit=15",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
     var rows = await res.json(); return Array.isArray(rows) ? rows : [];
@@ -1154,7 +1154,7 @@ async function supaCtrlLoadVersions(ref, sheetId) {
 async function supaCtrlLogAudit(ref, sheetId, user, action, detail) {
   if (!ref || !user) return;
   try {
-    await fetch(SUPA_URL + "/rest/v1/audit_log", {
+    await fetch(SUPA_URL + "/rest/v1/rapport_audit_log", {
       method: "POST",
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({ ref: ref + "_ctrl", user_email: user.email, user_name: user.name,
@@ -1170,7 +1170,7 @@ async function supaCtrlLoadAudit(ref, sheetId) {
     var filterPart = sheetId
       ? "ref=eq." + encodeURIComponent(ref + "_ctrl")
       : "ref=like." + encodeURIComponent(ref + "%");
-    var res = await fetch(SUPA_URL + "/rest/v1/audit_log?" + filterPart +
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_audit_log?" + filterPart +
       "&select=id,user_email,user_name,action,detail,created_at&order=created_at.desc&limit=100",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
     if (!res.ok) { console.warn("[Audit] load failed:", res.status, await res.text()); return []; }
@@ -8107,7 +8107,7 @@ function AsBuiltViewer({ wgeUser }) {
         var newHidden = Object.assign({}, d.hiddenPhotos||{}, { [activeId||"all"]: next });
         var newData = Object.assign({}, d, { hiddenPhotos: newHidden });
         if (row && row.id) {
-          fetch(SUPA_URL+"/rest/v1/feuilles_controle?id=eq."+row.id, {
+          fetch(SUPA_URL+"/rest/v1/rapports?id=eq."+row.id, {
             method:"PATCH",
             headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json"},
             body:JSON.stringify({data:newData, updated_at:new Date().toISOString()})
@@ -8137,7 +8137,7 @@ function AsBuiltViewer({ wgeUser }) {
       var prev = (row&&row.data)||{};
       var newData = Object.assign({}, prev, { techInfo: Object.assign({}, prev.techInfo||{}, { [activeId||"all"]: newTech }) });
       if (row && row.id) {
-        fetch(SUPA_URL+"/rest/v1/feuilles_controle?id=eq."+row.id, {
+        fetch(SUPA_URL+"/rest/v1/rapports?id=eq."+row.id, {
           method:"PATCH",
           headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json"},
           body:JSON.stringify({data:newData,updated_at:new Date().toISOString()})
@@ -8161,7 +8161,7 @@ function AsBuiltViewer({ wgeUser }) {
     metaSaveTimer.current = setTimeout(function(){
       if (!activeId) return;
       setData(function(prev) {
-        fetch(SUPA_URL+"/rest/v1/feuilles_controle?id=eq."+activeId, {
+        fetch(SUPA_URL+"/rest/v1/rapports?id=eq."+activeId, {
           method:"PATCH",
           headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json"},
           body:JSON.stringify({data:prev, updated_at:new Date().toISOString()})
@@ -9330,7 +9330,7 @@ function SearchRapports({ onClose, currentRef }) {
       var list = [], off = 0, PAGE = 500;
       try {
         while (true) {
-          var chunk = await getJSON(SUPA_URL + "/rest/v1/feuilles_controle?select=id,ref,updated_at&order=id.asc&limit=" + PAGE + "&offset=" + off);
+          var chunk = await getJSON(SUPA_URL + "/rest/v1/rapports?select=id,ref,updated_at&order=id.asc&limit=" + PAGE + "&offset=" + off);
           list = list.concat(chunk);
           if (chunk.length < PAGE) break;
           off += PAGE;
@@ -9352,7 +9352,7 @@ function SearchRapports({ onClose, currentRef }) {
       if (total) setProgress({ done: 0, total: total });
       var SEL = "&select=id,client:data->meta->>client,adresse:data->meta->>adresse,adresseChantier:data->meta->>adresseChantier,task:data->meta->>nom_tache,cmd:data->meta->>commandeRef";
       async function fetchIds(ids) {
-        var res = await getJSON(SUPA_URL + "/rest/v1/feuilles_controle?id=in.(" + ids.join(",") + ")" + SEL);
+        var res = await getJSON(SUPA_URL + "/rest/v1/rapports?id=in.(" + ids.join(",") + ")" + SEL);
         res.forEach(function(x){
           var m = map[x.id]; if (!m) return;
           m.client = x.client || ""; m.adresse = x.adresse || ""; m.adresseChantier = x.adresseChantier || ""; m.task = x.task || ""; m.cmd = x.cmd || ""; m.ok = true;
@@ -9676,7 +9676,7 @@ async function wcUploadAllPhotos(ref, data) {
       (identifiée par son id Supabase, suivi côté App). ── */
 async function wcLoad(ref) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?ref=eq." + encodeURIComponent(ref) +
+    var res = await fetch(SUPA_URL + "/rest/v1/rapports?ref=eq." + encodeURIComponent(ref) +
       "&label=eq.wecover&select=id,ref,label,data,updated_at&order=updated_at.desc&limit=1", {
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
@@ -9693,7 +9693,7 @@ async function wcLoad(ref) {
 async function wcSave(ref, data, rowId) {
   try {
     if (rowId) {
-      var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + rowId, {
+      var res = await fetch(SUPA_URL + "/rest/v1/rapports?id=eq." + rowId, {
         method: "PATCH",
         headers: {
           "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
@@ -9703,7 +9703,7 @@ async function wcSave(ref, data, rowId) {
       });
       return { ok: res.ok, id: rowId };
     }
-    var res2 = await fetch(SUPA_URL + "/rest/v1/feuilles_controle", {
+    var res2 = await fetch(SUPA_URL + "/rest/v1/rapports", {
       method: "POST",
       headers: {
         "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
@@ -9810,7 +9810,7 @@ function wcMerge3(b, l, r) {
 
 async function wcFetchRow(rowId) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + rowId + "&select=id,updated_at,data", {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapports?id=eq." + rowId + "&select=id,updated_at,data", {
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
     if (!res.ok) return null;
@@ -9822,7 +9822,7 @@ async function wcFetchRow(rowId) {
 async function wcPatchIf(rowId, data, expectedUpdatedAt) {
   try {
     var q = "id=eq." + rowId + (expectedUpdatedAt ? "&updated_at=eq." + encodeURIComponent(expectedUpdatedAt) : "") + "&select=id,updated_at";
-    var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?" + q, {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapports?" + q, {
       method: "PATCH",
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY, "Content-Type": "application/json", "Prefer": "return=representation" },
       body: JSON.stringify({ data: data, updated_at: new Date().toISOString() })
@@ -9894,7 +9894,7 @@ function wcVersionRef(ref) { return ref + "_wc"; }
 
 async function wcSaveSnapshot(ref, data, user, label) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/versions", {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_versions", {
       method: "POST",
       headers: {
         "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
@@ -9912,7 +9912,7 @@ async function wcSaveSnapshot(ref, data, user, label) {
 
 async function wcLoadSnapshots(ref) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/versions?ref=eq." + encodeURIComponent(wcVersionRef(ref)) +
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_versions?ref=eq." + encodeURIComponent(wcVersionRef(ref)) +
       "&select=id,user_name,label,created_at,data&order=created_at.desc&limit=50", {
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
@@ -9927,7 +9927,7 @@ async function wcLoadSnapshots(ref) {
 
 async function wcLoadSnapshotById(id) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/versions?id=eq." + encodeURIComponent(id) + "&select=data,created_at,label,user_name", {
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_versions?id=eq." + encodeURIComponent(id) + "&select=data,created_at,label,user_name", {
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
     if (!res.ok) return null;
@@ -9943,7 +9943,7 @@ function wcAuditRef(ref) { return ref + "_wc"; }
 
 async function wcLogAudit(ref, user, action, detail) {
   try {
-    await fetch(SUPA_URL + "/rest/v1/audit_log", {
+    await fetch(SUPA_URL + "/rest/v1/rapport_audit_log", {
       method: "POST",
       headers: {
         "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY,
@@ -9959,7 +9959,7 @@ async function wcLogAudit(ref, user, action, detail) {
 
 async function wcLoadAudit(ref) {
   try {
-    var res = await fetch(SUPA_URL + "/rest/v1/audit_log?ref=eq." + encodeURIComponent(wcAuditRef(ref)) +
+    var res = await fetch(SUPA_URL + "/rest/v1/rapport_audit_log?ref=eq." + encodeURIComponent(wcAuditRef(ref)) +
       "&select=user_name,action,detail,created_at&order=created_at.desc&limit=100", {
       headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY }
     });
@@ -12258,7 +12258,7 @@ function App() {
 
   useEffect(function() {
     // Vérifier la table principale
-    fetch(SUPA_URL + "/rest/v1/feuilles_controle?limit=0",
+    fetch(SUPA_URL + "/rest/v1/rapports?limit=0",
       { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } })
     .then(function(res) {
       if (res.status === 404) console.warn("[Rapport] ⚠️ Table feuilles_controle introuvable.");
@@ -12454,7 +12454,7 @@ function App() {
         try {
           // Lecture légère : juste updated_at (pas le data complet)
           var headRes = await fetch(
-            SUPA_URL + "/rest/v1/feuilles_controle?id=eq." + sheetId + "&select=updated_at",
+            SUPA_URL + "/rest/v1/rapports?id=eq." + sheetId + "&select=updated_at",
             { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } }
           );
           if (headRes.ok) {
@@ -12800,7 +12800,7 @@ function App() {
   }
   async function ui2TestSupabase() {
     try {
-      var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?limit=1",
+      var res = await fetch(SUPA_URL + "/rest/v1/rapports?limit=1",
         { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
       alert(res.ok ? "✅ Connexion Supabase OK. Vérifiez la RLS policy." : "❌ Supabase inaccessible. HTTP " + res.status);
     } catch(e) { alert("❌ Réseau : " + e.message); }
@@ -12995,7 +12995,7 @@ function App() {
               </button>
               <button onClick={async function(){
                 try {
-                  var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?limit=1",
+                  var res = await fetch(SUPA_URL + "/rest/v1/rapports?limit=1",
                     { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
                   alert(res.ok ? "✅ Connexion Supabase OK. Vérifiez la RLS policy." : "❌ Supabase inaccessible. HTTP " + res.status);
                 } catch(e) { alert("❌ Réseau : " + e.message); }
