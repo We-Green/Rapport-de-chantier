@@ -836,7 +836,7 @@ const SUPA_STORAGE_BUCKET = "rapport-photos";
 const GOOGLE_CLIENT_ID = "765677431332-2leuvo90bvhnmid77hml6cj230av8eao.apps.googleusercontent.com";
 
 // ── Note vocale (transcription + résumé IA, via Edge Functions) ────────────
-const SUPA_FN_BASE = "https://qdepdtwrokazceyecege.supabase.co/functions/v1" /* transcription/resume : restent sur l'ancien projet jusqu'au transfert de la cle OpenAI */;
+const SUPA_FN_BASE = SUPA_URL + "/functions/v1";
 const VOICE_TRANSCRIBE_ENDPOINT = SUPA_FN_BASE + "/transcribe-audio";
 const VOICE_SUMMARY_ENDPOINT = SUPA_FN_BASE + "/summarize-note";
 const VOICE_APP_SHARED_SECRET = "xh6y8dlA9-6x1ziYD9kmIP7kmFut6r4F";
